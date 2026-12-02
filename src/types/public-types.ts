@@ -488,6 +488,10 @@ export interface EventOption {
 export interface DisplayOption {
   viewMode?: ViewMode;
   isDeleteDependencyOnDoubleClick?: boolean;
+  fixedCalendar?: {
+    startDate: Date;
+    endDate: Date;
+  };
   /**
    * Display offsets from start on timeline instead of dates
    */

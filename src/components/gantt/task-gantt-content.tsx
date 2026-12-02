@@ -81,7 +81,7 @@ export type TaskGanttContentProps = {
   setTooltipTask: (task: Task | null, element: Element | null) => void;
   taskToHasDependencyWarningMap: TaskToHasDependencyWarningMap | null;
   taskYOffset: number;
-  visibleTasksMirror: Readonly<Record<string, true>>;
+  visibleTaskBarsMirror: Readonly<Record<string, true>>;
   taskHeight: number;
   taskHalfHeight: number;
   ContextualPalette?: React.FC<TaskContextualPaletteProps>;
@@ -129,7 +129,7 @@ export const TaskGanttContent: React.FC<TaskGanttContentProps> = ({
   taskYOffset,
   taskHeight,
   taskHalfHeight,
-  visibleTasksMirror,
+  visibleTaskBarsMirror,
   taskToRowIndexMap,
 }) => {
   const [renderedTasks, renderedArrows, renderedSelectedTasks] = useMemo(() => {
@@ -167,6 +167,7 @@ export const TaskGanttContent: React.FC<TaskGanttContentProps> = ({
       for (const task of tasksAtRow) {
         const comparisonLevel = task.comparisonLevel ?? 1;
         const { id: taskId } = task;
+        const canRenderTaskBar = visibleTaskBarsMirror[taskId];
 
         const isInCollapsedGroup = enableTaskGrouping &&
           task.parent &&
@@ -195,6 +196,7 @@ export const TaskGanttContent: React.FC<TaskGanttContentProps> = ({
 
         if (comparisonLevel > comparisonLevels) continue;
         if (task.type === "empty" || task.type === "user") continue;
+        if (!canRenderTaskBar) continue;
 
         const key = `${comparisonLevel}_${task.id}`;
         const criticalPathOnLevel = criticalPaths?.get(comparisonLevel);
@@ -267,7 +269,7 @@ export const TaskGanttContent: React.FC<TaskGanttContentProps> = ({
         const dependenciesAtLevel = dependencyMap.get(comparisonLevel);
         const dependenciesByTask = dependenciesAtLevel?.get(taskId);
 
-        dependenciesByTask?.filter(({ source }) => visibleTasksMirror[source.id]).forEach(dep => {
+        dependenciesByTask?.filter(({ source }) => visibleTaskBarsMirror[source.id]).forEach(dep => {
           if (addedDependenciesAtTask[dep.source.id]) return;
           addedDependenciesAtTask[dep.source.id] = true;
 
@@ -315,7 +317,7 @@ export const TaskGanttContent: React.FC<TaskGanttContentProps> = ({
         const dependentsAtLevel = dependentMap.get(comparisonLevel);
         const dependentsByTask = dependentsAtLevel?.get(taskId);
 
-        dependentsByTask?.filter(({ dependent }) => visibleTasksMirror[dependent.id]).forEach(dep => {
+        dependentsByTask?.filter(({ dependent }) => visibleTaskBarsMirror[dependent.id]).forEach(dep => {
           const addedDepsForDep = addedDependenciesAtLevel[dep.dependent.id] ??= {};
 
           if (addedDepsForDep[taskId]) return;
@@ -378,7 +380,7 @@ export const TaskGanttContent: React.FC<TaskGanttContentProps> = ({
     renderedRowIndexes,
     selectTaskOnMouseDown,
     selectedIdsMirror,
-    visibleTasksMirror,
+    visibleTaskBarsMirror,
     rowIndexToTasksMap,
     enableTaskGrouping,
   ]);

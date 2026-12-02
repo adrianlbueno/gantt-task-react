@@ -197,6 +197,7 @@ export const Gantt: React.FC<GanttProps> = ({
   fixStartPosition: fixStartPositionProp = undefined,
   fontFamily = "Arial, Roboto, Oxygen, Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue",
   fontSize = "14px",
+  fixedCalendar = undefined,
   getCopiedTaskId = defaultGetCopiedTaskId,
   icons = undefined,
   isDeleteDependencyOnDoubleClick = true,
@@ -350,12 +351,39 @@ export const Gantt: React.FC<GanttProps> = ({
     return getChildOutOfParentWarnings(tasks, childTasksMap);
   }, [tasks, childTasksMap, isShowChildOutOfParentWarnings]);
 
+  const [startDate, minTaskDate, datesLength] = useMemo(
+    () => ganttDateRange(visibleTasks, viewMode, preStepsCount, fixedCalendar),
+    [visibleTasks, viewMode, preStepsCount, fixedCalendar]
+  );
+
+  const availableTimelineWidth = ganttTaskRootRef.current?.clientWidth || 0;
+
   const distances = useMemo<Distances>(
-    () => ({
-      ...defaultDistances,
-      ...distancesProp
-    }),
-    [distancesProp]
+    () => {
+      const baseDistances = {
+        ...defaultDistances,
+        ...distancesProp
+      };
+
+      if (!fixedCalendar || datesLength <= 0 || availableTimelineWidth <= 0) {
+        return baseDistances;
+      }
+
+      const effectiveColumnWidth = Math.max(
+        baseDistances.columnWidth,
+        availableTimelineWidth / datesLength
+      );
+
+      if (effectiveColumnWidth === baseDistances.columnWidth) {
+        return baseDistances;
+      }
+
+      return {
+        ...baseDistances,
+        columnWidth: effectiveColumnWidth
+      };
+    },
+    [distancesProp, fixedCalendar, datesLength, availableTimelineWidth]
   );
 
   const fullRowHeight = useMemo(
@@ -461,17 +489,6 @@ export const Gantt: React.FC<GanttProps> = ({
     selectedIdsMirror
   } = useSelection(taskToRowIndexMap, rowIndexToTaskMap, checkTaskIdExists);
 
-  const [startDate, minTaskDate, datesLength] = useMemo(
-    () => {
-      const testing = ganttDateRange(visibleTasks, viewMode, preStepsCount);
-      console.log("testing", testing);
-      return testing;
-    }
-
-    ,
-    [visibleTasks, viewMode, preStepsCount]
-  );
-
   const getDate = useCallback(
     (index: number) => getDateByOffset(startDate, index, viewMode),
     [startDate, viewMode]
@@ -507,10 +524,47 @@ export const Gantt: React.FC<GanttProps> = ({
 
   const svgWidth = useMemo(
     () =>
-      Math.max(MINIMUM_DISPLAYED_TIME_UNIT, datesLength) *
+      (fixedCalendar ? datesLength : Math.max(MINIMUM_DISPLAYED_TIME_UNIT, datesLength)) *
       distances.columnWidth,
-    [datesLength, distances]
+    [datesLength, distances, fixedCalendar]
   );
+
+  const taskVisibilityMirrorByFixedCalendar = useMemo(() => {
+    if (!fixedCalendar) {
+      return null;
+    }
+
+    const calendarEndDate = getDateByOffset(startDate, datesLength, viewMode);
+    const res: Record<string, true> = {};
+
+    for (const task of tasks) {
+      if (task.type === "empty" || task.type === "user") {
+        continue;
+      }
+
+      if (task.end > startDate && task.start < calendarEndDate) {
+        res[task.id] = true;
+      }
+    }
+
+    return res;
+  }, [fixedCalendar, tasks, startDate, datesLength, viewMode]);
+
+  const visibleTaskBarsMirror = useMemo(() => {
+    if (!taskVisibilityMirrorByFixedCalendar) {
+      return visibleTasksMirror;
+    }
+
+    const res: Record<string, true> = {};
+
+    Object.keys(visibleTasksMirror).forEach(taskId => {
+      if (taskVisibilityMirrorByFixedCalendar[taskId]) {
+        res[taskId] = true;
+      }
+    });
+
+    return res;
+  }, [visibleTasksMirror, taskVisibilityMirrorByFixedCalendar]);
 
   const renderedColumnIndexes = useOptimizedList(
     ganttTaskRootRef,
@@ -1789,8 +1843,18 @@ export const Gantt: React.FC<GanttProps> = ({
   const [defaultStartColumnIndex, defaultEndColumnIndex] =
     renderedColumnIndexes || [0, -1];
 
-  const startColumnIndex = defaultStartColumnIndex - additionalStartColumns;
-  const endColumnIndex = defaultEndColumnIndex - additionalStartColumns + 1;
+  const rawStartColumnIndex = defaultStartColumnIndex - additionalStartColumns;
+  const rawEndColumnIndex = defaultEndColumnIndex - additionalStartColumns + 1;
+
+  const maxColumnIndex = Math.max(0, datesLength - 1);
+
+  const startColumnIndex = fixedCalendar
+    ? 0
+    : rawStartColumnIndex;
+
+  const endColumnIndex = fixedCalendar
+    ? maxColumnIndex
+    : rawEndColumnIndex;
 
   const fullSvgWidth = useMemo(
     () => svgWidth + additionalLeftSpace + additionalRightSpace,
@@ -1903,7 +1967,7 @@ export const Gantt: React.FC<GanttProps> = ({
       taskToRowIndexMap,
       taskYOffset,
       timeStep,
-      visibleTasksMirror,
+      visibleTaskBarsMirror,
       ContextualPalette,
       TaskDependencyContextualPalette
     }),
@@ -1957,7 +2021,7 @@ export const Gantt: React.FC<GanttProps> = ({
       taskYOffset,
       timeStep,
       visibleTasks,
-      visibleTasksMirror
+      visibleTaskBarsMirror
     ]
   );
 

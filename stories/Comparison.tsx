@@ -68,13 +68,17 @@ export const Comparison: React.FC = props => {
         onEditTask={onEditTask}
         onClick={handleClick}
         tasks={tasks}
-        viewMode={viewMode}
+        viewMode={ViewMode.QuarterYear}
         distances={{
           minimumRowDisplayed: 10,
           rowHeight: 150,
           columnWidth: 250,
         }}
         canResizeColumns={true}
+        fixedCalendar={{
+          startDate: new Date(2026, 0, 1),
+          endDate: new Date(2026, 11, 31),
+        }}
       />
     </div >
   );

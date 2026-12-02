@@ -1,6 +1,7 @@
 import addDays from "date-fns/addDays";
 import addHours from "date-fns/addHours";
 import addMonths from "date-fns/addMonths";
+import addWeeks from "date-fns/addWeeks";
 import addYears from "date-fns/addYears";
 import startOfDay from "date-fns/startOfDay";
 import startOfHour from "date-fns/startOfHour";
@@ -29,8 +30,75 @@ const startOfHalfYear = (date: Date | number): Date => {
 export const ganttDateRange = (
   tasks: readonly TaskOrEmpty[],
   viewMode: ViewMode,
-  preStepsCount: number
+  preStepsCount: number,
+  fixedCalendar?: {
+    startDate: Date;
+    endDate: Date;
+  }
 ): [Date, Date, number] => {
+  if (fixedCalendar) {
+    const rawStartDate = new Date(fixedCalendar.startDate);
+    const rawEndDate = new Date(fixedCalendar.endDate);
+
+    if (!isNaN(rawStartDate.getTime()) && !isNaN(rawEndDate.getTime())) {
+      const fixedStartDate =
+        rawStartDate <= rawEndDate ? rawStartDate : rawEndDate;
+      const fixedEndDate = rawStartDate <= rawEndDate ? rawEndDate : rawStartDate;
+
+      let newStartDate: Date;
+      let newEndDate: Date;
+
+      switch (viewMode) {
+        case ViewMode.Year:
+          newStartDate = startOfYear(fixedStartDate);
+          newEndDate = startOfYear(addYears(fixedEndDate, 1));
+          break;
+        case ViewMode.HalfYear:
+          newStartDate = startOfHalfYear(fixedStartDate);
+          newEndDate = startOfHalfYear(addMonths(fixedEndDate, 6));
+          break;
+        case ViewMode.QuarterYear:
+          newStartDate = startOfQuarter(fixedStartDate);
+          newEndDate = startOfQuarter(addMonths(fixedEndDate, 3));
+          break;
+        case ViewMode.Month:
+          newStartDate = startOfMonth(fixedStartDate);
+          newEndDate = startOfMonth(addMonths(fixedEndDate, 1));
+          break;
+        case ViewMode.Week:
+          newStartDate = startOfWeek(fixedStartDate);
+          newEndDate = addWeeks(startOfWeek(fixedEndDate), 1);
+          break;
+        case ViewMode.TwoDays:
+          newStartDate = startOfDay(fixedStartDate);
+          newEndDate = addDays(startOfDay(fixedEndDate), 1);
+          break;
+        case ViewMode.Day:
+          newStartDate = startOfDay(fixedStartDate);
+          newEndDate = addDays(startOfDay(fixedEndDate), 1);
+          break;
+        case ViewMode.QuarterDay:
+          newStartDate = startOfDay(fixedStartDate);
+          newEndDate = addDays(startOfDay(fixedEndDate), 1);
+          break;
+        case ViewMode.HalfDay:
+          newStartDate = startOfDay(fixedStartDate);
+          newEndDate = addDays(startOfDay(fixedEndDate), 1);
+          break;
+        case ViewMode.Hour:
+          newStartDate = startOfHour(fixedStartDate);
+          newEndDate = addHours(startOfHour(fixedEndDate), 1);
+          break;
+      }
+
+      return [
+        newStartDate,
+        newStartDate,
+        getDatesDiff(newEndDate, newStartDate, viewMode),
+      ];
+    }
+  }
+
   let minTaskDate: Date | null = null;
   let maxTaskDate: Date | null = null;
 

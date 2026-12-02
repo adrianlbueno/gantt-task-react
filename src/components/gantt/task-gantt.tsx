@@ -33,7 +33,7 @@ export type TaskGanttProps = {
   onScrollGanttContentVertically: (
     event: SyntheticEvent<HTMLDivElement>
   ) => void;
-  colors: Partial<ColorStyles>
+  colors: Partial<ColorStyles>;
 };
 
 const TaskGanttInner: React.FC<TaskGanttProps> = (props) => {
@@ -56,11 +56,10 @@ const TaskGanttInner: React.FC<TaskGanttProps> = (props) => {
 
   const containerStyle: CSSProperties = {
     // In order to see the vertical scrollbar of the gantt content,
-    // we resize dynamically the width of the gantt content
+    // we keep gantt content at least as wide as viewport, without coupling it to scroll offset
     height: Math.min(ganttFullHeight, minimumRowDisplayed * rowHeight),
     width: ganttTaskRootRef?.current
-      ? ganttTaskRootRef.current.clientWidth +
-      ganttTaskRootRef.current.scrollLeft
+      ? Math.max(fullSvgWidth, ganttTaskRootRef.current.clientWidth)
       : fullSvgWidth,
   };
 
