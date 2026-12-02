@@ -82,6 +82,7 @@ export type TaskGanttContentProps = {
   taskToHasDependencyWarningMap: TaskToHasDependencyWarningMap | null;
   taskYOffset: number;
   visibleTaskBarsMirror: Readonly<Record<string, true>>;
+  getDateX: (date: Date) => number;
   taskHeight: number;
   taskHalfHeight: number;
   ContextualPalette?: React.FC<TaskContextualPaletteProps>;
@@ -130,6 +131,7 @@ export const TaskGanttContent: React.FC<TaskGanttContentProps> = ({
   taskHeight,
   taskHalfHeight,
   visibleTaskBarsMirror,
+  getDateX,
   taskToRowIndexMap,
 }) => {
   const [renderedTasks, renderedArrows, renderedSelectedTasks] = useMemo(() => {
@@ -237,6 +239,8 @@ export const TaskGanttContent: React.FC<TaskGanttContentProps> = ({
               width={width}
               x1={innerX1}
               x2={innerX2}
+              coordinatesOffsetX={innerX1 - taskX1}
+              getDateX={getDateX}
               childOutOfParentWarnings={childOutOfParentWarnings}
               distances={distances}
               taskHeight={taskHeight}
@@ -382,6 +386,7 @@ export const TaskGanttContent: React.FC<TaskGanttContentProps> = ({
     selectedIdsMirror,
     visibleTaskBarsMirror,
     rowIndexToTasksMap,
+    getDateX,
     enableTaskGrouping,
   ]);
 

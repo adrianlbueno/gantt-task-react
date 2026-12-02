@@ -162,6 +162,14 @@ export interface Distances {
 
 export type TaskType = "task" | "milestone" | "project" | "vacation";
 
+export interface TaskSegment {
+  id: string;
+  start: Date;
+  end: Date;
+  color: string;
+  label?: string;
+}
+
 export interface Task {
   id: string;
   taskId?: string;
@@ -188,7 +196,8 @@ export interface Task {
   status?: string;
   phase?: string;
   taskOwner?: string;
-  source?:string
+  source?:string;
+  segments?: readonly TaskSegment[];
 }
 
 export interface EmptyTask {

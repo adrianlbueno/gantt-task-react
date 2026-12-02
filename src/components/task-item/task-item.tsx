@@ -46,6 +46,8 @@ export type TaskItemProps = {
   width: number;
   x1: number;
   x2: number;
+  coordinatesOffsetX: number;
+  getDateX: (date: Date) => number;
   childOutOfParentWarnings: ChildOutOfParentWarnings | null;
   distances: Distances;
   taskHeight: number;
@@ -116,7 +118,12 @@ const TaskItemInner: React.FC<TaskItemProps> = props => {
     width,
     x1,
     x2,
+    coordinatesOffsetX,
+    getDateX,
   } = props;
+
+  void coordinatesOffsetX;
+  void getDateX;
 
   const taskRootRef = useRef<SVGGElement>(null);
 
@@ -297,16 +304,32 @@ const TaskItemInner: React.FC<TaskItemProps> = props => {
       return (
         <Milestone
           {...props}
+          coordinatesOffsetX={coordinatesOffsetX}
+          getDateX={getDateX}
           colorStyles={styles}
           onTaskEventStart={onTaskEventStart}
         >
           {relationhandles}
         </Milestone>
       );
+    } else if (task.type === "project") {
+      return (
+        <Bar
+          {...props}
+          coordinatesOffsetX={coordinatesOffsetX}
+          getDateX={getDateX}
+          onTaskEventStart={onTaskEventStart}
+          colorStyles={styles}
+        >
+          {relationhandles}
+        </Bar>
+      );
     } else if (isSmallBar) {
       return (
         <BarSmall
           {...props}
+          coordinatesOffsetX={coordinatesOffsetX}
+          getDateX={getDateX}
           colorStyles={styles}
           onTaskEventStart={onTaskEventStart}
         >
@@ -317,6 +340,8 @@ const TaskItemInner: React.FC<TaskItemProps> = props => {
       return (
         <Bar
           {...props}
+          coordinatesOffsetX={coordinatesOffsetX}
+          getDateX={getDateX}
           onTaskEventStart={onTaskEventStart}
           colorStyles={styles}
         >
@@ -354,8 +379,9 @@ const TaskItemInner: React.FC<TaskItemProps> = props => {
 
   const textForRender = isGrouped
     ? ""
-    :
-    task.name
+    : task.type === "project" && !!task.segments?.length
+      ? ""
+      : task.name;
 
 
   const onMouseDown = useCallback<MouseEventHandler>(
@@ -381,7 +407,7 @@ const TaskItemInner: React.FC<TaskItemProps> = props => {
 
   let defaultBehavior = isTextInside
     ? style.barLabel
-    : style.barLabel && style.barLabelOutside
+    : style.barLabel && style.barLabelOutside;
 
   //let defaultGroup = isTextInside
   //  ? style.barLabel : style.barLabe && style.barbarLabelTruncated;

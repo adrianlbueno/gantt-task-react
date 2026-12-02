@@ -60,6 +60,7 @@ import { useOptimizedList } from "../../helpers/use-optimized-list";
 import { useHorizontalScrollbars } from "./use-horizontal-scrollbars";
 import { useVerticalScrollbars } from "./use-vertical-scrollbars";
 
+import { taskXCoordinate } from "../../helpers/bar-helper";
 import { getDateByOffset } from "../../helpers/get-date-by-offset";
 import { getDatesDiff } from "../../helpers/get-dates-diff";
 import { defaultCheckIsHoliday } from "./default-check-is-holiday";
@@ -527,6 +528,19 @@ export const Gantt: React.FC<GanttProps> = ({
       (fixedCalendar ? datesLength : Math.max(MINIMUM_DISPLAYED_TIME_UNIT, datesLength)) *
       distances.columnWidth,
     [datesLength, distances, fixedCalendar]
+  );
+
+  const getDateX = useCallback(
+    (date: Date) => {
+      const x = taskXCoordinate(date, startDate, viewMode, distances.columnWidth);
+
+      if (rtl) {
+        return svgWidth - x;
+      }
+
+      return x;
+    },
+    [distances, rtl, startDate, svgWidth, viewMode]
   );
 
   const taskVisibilityMirrorByFixedCalendar = useMemo(() => {
@@ -1804,6 +1818,10 @@ export const Gantt: React.FC<GanttProps> = ({
       return null;
     }
 
+    if (tooltipTask.source === "__gantt_task_react_segment_tooltip__") {
+      return tooltipTask;
+    }
+
     const { id, comparisonLevel = 1 } = tooltipTask;
 
     if (changeInProgress) {
@@ -1968,6 +1986,7 @@ export const Gantt: React.FC<GanttProps> = ({
       taskYOffset,
       timeStep,
       visibleTaskBarsMirror,
+      getDateX,
       ContextualPalette,
       TaskDependencyContextualPalette
     }),
@@ -2021,7 +2040,8 @@ export const Gantt: React.FC<GanttProps> = ({
       taskYOffset,
       timeStep,
       visibleTasks,
-      visibleTaskBarsMirror
+      visibleTaskBarsMirror,
+      getDateX
     ]
   );
 
