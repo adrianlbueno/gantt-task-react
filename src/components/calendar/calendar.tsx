@@ -25,6 +25,7 @@ export type CalendarProps = {
   fontSize: string;
   fullSvgWidth: number;
   getDate: (index: number) => Date;
+  isFixedCalendar?: boolean;
   isUnknownDates: boolean;
   renderBottomHeader?: RenderBottomHeader;
   renderTopHeader?: RenderTopHeader;
@@ -41,6 +42,7 @@ export const Calendar: React.FC<CalendarProps> = ({
 
   endColumnIndex,
   getDate,
+  isFixedCalendar = false,
   isUnknownDates,
   fontFamily,
   fontSize,
@@ -293,13 +295,23 @@ export const Calendar: React.FC<CalendarProps> = ({
       // bottom
       const bottomValue = renderBottomHeaderByDate(date, i);
 
+      // the first label of a fixed calendar sits on the left edge, keep it visible
+      const isFirstFixedLabel = isFixedCalendar && !rtl && i === 0;
+
       bottomValues.push(
         <text
           key={date.getTime()}
           y={headerHeight * 0.8}
-          x={additionalLeftSpace + columnWidth * (i + +rtl)}
+          x={
+            additionalLeftSpace +
+            columnWidth * (i + +rtl) +
+            (isFirstFixedLabel ? 4 : 0)
+          }
           className={styles.calendarBottomText}
-          style={{ fill: colors.barLabelColor }}
+          style={{
+            fill: colors.barLabelColor,
+            ...(isFirstFixedLabel ? { textAnchor: "start" } : {}),
+          }}
         >
           {bottomValue}
         </text>

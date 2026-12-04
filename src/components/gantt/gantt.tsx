@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import addDays from "date-fns/addDays";
 import enDateLocale from "date-fns/locale/en-US";
 
 import { collectVisibleTasks } from "../../helpers/collect-visible-tasks";
@@ -493,6 +494,40 @@ export const Gantt: React.FC<GanttProps> = ({
   const getDate = useCallback(
     (index: number) => getDateByOffset(startDate, index, viewMode),
     [startDate, viewMode]
+  );
+
+  /**
+   * With a fixed calendar in the week view the first and last columns are
+   * partial weeks that start/end outside of the configured period.
+   * Headers are therefore derived from the Thursday of the column (which
+   * defines the ISO week), limited to the configured period.
+   */
+  const getCalendarDate = useCallback(
+    (index: number) => {
+      const date = getDate(index);
+
+      if (!fixedCalendar || viewMode !== ViewMode.Week) {
+        return date;
+      }
+
+      const from = new Date(fixedCalendar.startDate);
+      const to = new Date(fixedCalendar.endDate);
+
+      if (isNaN(from.getTime()) || isNaN(to.getTime())) {
+        return date;
+      }
+
+      const min = from <= to ? from : to;
+      const max = from <= to ? to : from;
+      const thursday = addDays(date, 4);
+
+      if (thursday < min) {
+        return min;
+      }
+
+      return thursday > max ? max : thursday;
+    },
+    [getDate, fixedCalendar, viewMode]
   );
 
   const dateFormats = useMemo<DateFormats>(
@@ -1906,7 +1941,8 @@ export const Gantt: React.FC<GanttProps> = ({
       fontFamily,
       fontSize,
       fullSvgWidth,
-      getDate,
+      getDate: getCalendarDate,
+      isFixedCalendar: !!fixedCalendar && viewMode === ViewMode.Week,
       isUnknownDates,
       renderBottomHeader,
       renderTopHeader,
@@ -1922,7 +1958,9 @@ export const Gantt: React.FC<GanttProps> = ({
       fontFamily,
       fontSize,
       fullSvgWidth,
-      getDate,
+      getCalendarDate,
+      fixedCalendar,
+      viewMode,
       isUnknownDates,
       renderBottomHeader,
       renderTopHeader,

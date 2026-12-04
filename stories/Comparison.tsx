@@ -14,53 +14,53 @@ export const Comparison: React.FC = props => {
   const [viewMode, setViewMode] = useState(ViewMode.Week);
   const [isChecked, setIsChecked] = useState(true);
   const [showWaves, setShowWaves] = useState(true);
+  const testYear = 2027;
 
   const [tasks, setTasks] = useState<readonly TaskOrEmpty[]>(() => {
     const existingTasks = initTasksUser();
-
     const waves: Task[] = [
       {
         id: "wave-1",
         name: "Wave 1",
         type: "project",
-        start: new Date(2026, 0, 5),
-        end: new Date(2026, 2, 2),
+        start: new Date(testYear, 0, 4),
+        end: new Date(testYear, 2, 1),
         progress: 0,
         isDisabled: true,
         isRelationDisabled: true,
         segments: [
           {
             id: "wave-1-planning",
-            start: new Date(2026, 0, 5),
-            end: new Date(2026, 0, 12),
+            start: new Date(testYear, 0, 4),
+            end: new Date(testYear, 0, 11),
             color: "#FF0000",
             label: "Planning",
           },
           {
             id: "wave-1-preparation",
-            start: new Date(2026, 0, 12),
-            end: new Date(2026, 0, 26),
+            start: new Date(testYear, 0, 11),
+            end: new Date(testYear, 0, 25),
             color: "#FF9800",
             label: "FW Prep",
           },
           {
             id: "wave-1-fieldwork",
-            start: new Date(2026, 0, 26),
-            end: new Date(2026, 1, 16),
+            start: new Date(testYear, 0, 25),
+            end: new Date(testYear, 1, 15),
             color: "#FFEB3B",
             label: "Fieldwork",
           },
           {
             id: "wave-1-reporting",
-            start: new Date(2026, 1, 16),
-            end: new Date(2026, 1, 23),
+            start: new Date(testYear, 1, 15),
+            end: new Date(testYear, 1, 22),
             color: "#2196F3",
             label: "Reporting",
           },
           {
             id: "wave-1-closure",
-            start: new Date(2026, 1, 23),
-            end: new Date(2026, 2, 2),
+            start: new Date(testYear, 1, 22),
+            end: new Date(testYear, 2, 1),
             color: "#4CAF50",
             label: "Closure",
           },
@@ -70,44 +70,44 @@ export const Comparison: React.FC = props => {
         id: "wave-2",
         name: "Wave 2",
         type: "project",
-        start: new Date(2026, 1, 9),
-        end: new Date(2026, 3, 6),
+        start: new Date(testYear, 1, 8),
+        end: new Date(testYear, 3, 5),
         progress: 0,
-        isDisabled: false,
-        isRelationDisabled: false,
+        isDisabled: true,
+        isRelationDisabled: true,
         segments: [
           {
             id: "wave-2-planning",
-            start: new Date(2026, 1, 9),
-            end: new Date(2026, 1, 16),
+            start: new Date(testYear, 1, 8),
+            end: new Date(testYear, 1, 15),
             color: "#FF0000",
             label: "Planning",
           },
           {
             id: "wave-2-preparation",
-            start: new Date(2026, 1, 16),
-            end: new Date(2026, 2, 2),
+            start: new Date(testYear, 1, 15),
+            end: new Date(testYear, 2, 1),
             color: "#FF9800",
             label: "FW Prep",
           },
           {
             id: "wave-2-fieldwork",
-            start: new Date(2026, 2, 2),
-            end: new Date(2026, 2, 23),
+            start: new Date(testYear, 2, 1),
+            end: new Date(testYear, 2, 22),
             color: "#FFEB3B",
             label: "Fieldwork",
           },
           {
             id: "wave-2-reporting",
-            start: new Date(2026, 2, 23),
-            end: new Date(2026, 2, 30),
+            start: new Date(testYear, 2, 22),
+            end: new Date(testYear, 2, 29),
             color: "#2196F3",
             label: "Reporting",
           },
           {
             id: "wave-2-closure",
-            start: new Date(2026, 2, 30),
-            end: new Date(2026, 3, 6),
+            start: new Date(testYear, 2, 29),
+            end: new Date(testYear, 3, 5),
             color: "#4CAF50",
             label: "Closure",
           },
@@ -127,8 +127,8 @@ export const Comparison: React.FC = props => {
         name: "Test Audit 1",
         type: "task",
         parent: "test-user",
-        start: new Date(2026, 0, 26),
-        end: new Date(2026, 1, 13),
+        start: new Date(testYear, 0, 25),
+        end: new Date(testYear, 1, 12),
         progress: 0,
         isDisabled: false,
         isRelationDisabled: false,
@@ -138,8 +138,8 @@ export const Comparison: React.FC = props => {
         name: "Test Audit 2",
         type: "task",
         parent: "test-user",
-        start: new Date(2026, 1, 9),
-        end: new Date(2026, 1, 20),
+        start: new Date(testYear, 1, 8),
+        end: new Date(testYear, 1, 19),
         progress: 0,
         isDisabled: false,
         isRelationDisabled: false,
@@ -149,8 +149,8 @@ export const Comparison: React.FC = props => {
         name: "Test Vacation",
         type: "vacation",
         parent: "test-user",
-        start: new Date(2026, 1, 2),
-        end: new Date(2026, 1, 6),
+        start: new Date(testYear, 1, 1),
+        end: new Date(testYear, 1, 5),
         progress: 0,
         isDisabled: true,
         isRelationDisabled: true,
@@ -159,7 +159,6 @@ export const Comparison: React.FC = props => {
 
     return [...waves, ...testTasks, ...existingTasks];
   });
-
   const onChangeTasks = useCallback<OnChangeTasks>(
     (nextTasks, action) => {
       console.log("Gantt action:", action);
@@ -251,6 +250,7 @@ export const Comparison: React.FC = props => {
         onClick={handleClick}
         tasks={visibleTasks}
         viewMode={viewMode}
+        preStepsCount={0}
         distances={{
           minimumRowDisplayed: 10,
           rowHeight: 40,
@@ -258,8 +258,8 @@ export const Comparison: React.FC = props => {
         }}
         canResizeColumns={true}
         fixedCalendar={{
-          startDate: new Date(2026, 0, 1),
-          endDate: new Date(2026, 11, 31),
+          startDate: new Date(testYear, 0, 1),
+          endDate: new Date(testYear, 11, 31),
         }}
       />
     </div>
