@@ -200,8 +200,8 @@ export const ProjectDisplay: React.FC<ProjectDisplayProps> = ({
   }, [coordinatesOffsetX, getDateX, task.segments, x1, x2]);
 
   const hasSegments = segments.length > 0;
-  const segmentHeight = taskHalfHeight;
-  const segmentY = taskYOffset + (taskHeight - segmentHeight) / 2;
+  const segmentY = taskYOffset + taskHalfHeight;
+  const segmentHeight = taskHeight - taskHalfHeight;
 
   const stopInteraction: React.MouseEventHandler<SVGGElement> = event => {
     event.stopPropagation();
@@ -227,7 +227,57 @@ export const ProjectDisplay: React.FC<ProjectDisplayProps> = ({
       tabIndex={0}
       className={styles.projectWrapper}
     >
-      {hasSegments ? (
+      {!hasSegments && (
+        <>
+          <rect
+            fill={barColor}
+            x={x1}
+            width={width}
+            y={taskYOffset}
+            height={taskHeight}
+            rx={barCornerRadius}
+            ry={barCornerRadius}
+            className={styles.projectBackground}
+          />
+
+          <rect
+            x={progressX}
+            width={progressWidth}
+            y={taskYOffset}
+            height={taskHeight}
+            ry={barCornerRadius}
+            rx={barCornerRadius}
+            fill={processColor}
+          />
+        </>
+      )}
+
+      <rect
+        fill={barColor}
+        x={x1}
+        width={width}
+        y={taskYOffset}
+        height={taskHalfHeight}
+        rx={hasSegments ? 0 : barCornerRadius}
+        ry={hasSegments ? 0 : barCornerRadius}
+        className={styles.projectTop}
+      />
+      {!hasSegments && (
+        <>
+          <polygon
+            className={styles.projectTop}
+            points={projectLeftTriangle}
+            fill={barColor}
+          />
+          <polygon
+            className={styles.projectTop}
+            points={projectRightTriangle}
+            fill={barColor}
+          />
+        </>
+      )}
+
+      {hasSegments &&
         segments.map(segment => (
           <g
             key={segment.id}
@@ -286,52 +336,7 @@ export const ProjectDisplay: React.FC<ProjectDisplayProps> = ({
               </>
             )}
           </g>
-        ))
-      ) : (
-        <>
-          <rect
-            fill={barColor}
-            x={x1}
-            width={width}
-            y={taskYOffset}
-            height={taskHeight}
-            rx={barCornerRadius}
-            ry={barCornerRadius}
-            className={styles.projectBackground}
-          />
-
-          <rect
-            x={progressX}
-            width={progressWidth}
-            y={taskYOffset}
-            height={taskHeight}
-            ry={barCornerRadius}
-            rx={barCornerRadius}
-            fill={processColor}
-          />
-
-          <rect
-            fill={barColor}
-            x={x1}
-            width={width}
-            y={taskYOffset}
-            height={taskHalfHeight}
-            rx={barCornerRadius}
-            ry={barCornerRadius}
-            className={styles.projectTop}
-          />
-          <polygon
-            className={styles.projectTop}
-            points={projectLeftTriangle}
-            fill={barColor}
-          />
-          <polygon
-            className={styles.projectTop}
-            points={projectRightTriangle}
-            fill={barColor}
-          />
-        </>
-      )}
+        ))}
     </g>
   );
 };
